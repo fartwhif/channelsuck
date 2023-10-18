@@ -28,5 +28,6 @@ I wasn't able to get chrome to remember my login after closing chrome and openin
 # options.user_data_dir = "C:\\test\\data3"
 ```
 by removing the pound sign # at the front of it, and also create that folder, to hold your user data
-do this, runchannelsuck and login, close the browser, run channelsuck again and check that you're still logged in
+
+run channelsuck and login, close the browser, run channelsuck again and check that you're still logged in
 
