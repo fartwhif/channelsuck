@@ -1,5 +1,9 @@
 # channelsuck - backup and restore for your Youtube subscriptions:
 
+I created this after learning that in order to "delete my channel" I had to loose all my subscriptions.  
+
+Knowing how these people operate, I reckon this is probably a deliberately imposed disincentive against deleting your own channel, so I got to work and channelsuck was born.
+
 ## Prerequisite
 
 run this in command line:
