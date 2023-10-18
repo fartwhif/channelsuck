@@ -1,4 +1,4 @@
-# How to delete your YouTube channel and restore your subscriptions:
+# channelsuck - backup and restore for your Youtube subscriptions:
 
 ## Prerequisite
 
