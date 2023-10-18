@@ -17,8 +17,8 @@ C:\projects\channelsuck>"./env/scripts/activate.bat"
 3. run GetLinks()
 4. copy links.txt somewhere safe just in case!
 5. comment GetLinks() and uncomment Subscribe()
-6. delete your YouTube channel
-7. run Subscribe()
+6. login with the account you want to restore the subscriptions to
+7. uncomment and run Subscribe()
 8. for long lists run Subscribe() again just in case
 
 ## Notes
