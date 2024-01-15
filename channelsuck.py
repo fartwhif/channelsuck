@@ -10,15 +10,16 @@ import undetected_chromedriver as uc
 
 def ChannelsExtractFromHtml(html):
     links = []
-    x = re.findall('tabindex="-1" role="" title="([^"]+)" href="([^"]+)">', html)
+    x = re.findall('title="([^"]+)" href="/([^"]+)">', html)
+
     for m in x:
         if (
-            m[1].startswith("/@")
-            or m[1].startswith("/c/")
-            or m[1].startswith("/channel/")
-            or m[1].startswith("/user/")
+            m[1].startswith("@")
+            or m[1].startswith("c/")
+            or m[1].startswith("channel/")
+            or m[1].startswith("user/")
         ):
-            if (  # filter out the fake
+            if (  # filter out fake and other channels
                 "UC4R8DWoMoI7CAwX8_LjQHig" in m[1]
                 or "UCrpQ4p1Ql_hG8rKXIKM1MO" in m[1]  # Live
                 or "UCtFRv9O2AHqOZjjynzrv-xg" in m[1]  # Fashion & Beauty
@@ -26,9 +27,12 @@ def ChannelsExtractFromHtml(html):
                 or "UC-9-kyTW8ZkZNDHQJ6FgpwQ" in m[1]  # Sports
                 or "UCYfdidRxbB8Qhf0Nx7ioOYw" in m[1]  # Music
                 or "UClgRkhTL3_hImCAmdLfDE4g" in m[1]  # "News"  # Movies & Shows
+                or "UCkYQyvc_i9hXEo4xic9Hh2g" in m[1]  # Shopping
+                or "Your channel" in m[0]
             ):
                 continue
-            links.append(m[1])
+            if not links.__contains__([m[0], m[1]]):
+                links.append([m[0], m[1]])
     return links
 
 
@@ -81,24 +85,25 @@ def GetLinks():
     links = ChannelsExtractFromHtml(html)
     with open("links.txt", "w") as file:
         for link in links:
-            file.write(link + "\n")
+            file.write(link[0] + "\t" + link[1] + "\n")
     return
 
 
 def Subscribe():
-    jsGetBtnTxt = "return $(document._x(\"//*[@id='subscribe-button']/ytd-subscribe-button-renderer/tp-yt-paper-button\")[0]).text()"
-    jsBtnClick = "$(document._x(\"//*[@id='subscribe-button']/ytd-subscribe-button-renderer/tp-yt-paper-button\")[0]).click()"
+    jsGetBtnTxt = "return $(document.querySelector(\"#subscribe-button-shape > button\")).attr('aria-label')"
+    jsBtnClick = '$(document.querySelector("#subscribe-button-shape > button")).click()'
     baseUrl = "https://www.youtube.com/feed/subscriptions"
     go(baseUrl, " - YouTube")  # for utility injection
     with open("links.txt", "r") as file:
         links = file.readlines()
     for link in links:
+        _link = link.split("\t")
         driver.execute_script('$("title", "head").text("LOADING");')
         driver.execute_script('document.title = "LOADING";')
-        go("https://www.youtube.com" + link.rstrip(), " - YouTube")
+        go("https://www.youtube.com/" + _link[1].rstrip(), " - YouTube")
         time.sleep(pre_wait)
-        btnTxt = driver.execute_script(jsGetBtnTxt).strip()
-        if btnTxt.upper() != "SUBSCRIBE":
+        btnTxt = str(driver.execute_script(jsGetBtnTxt)).strip()
+        if btnTxt.upper().startswith("UNSUBSCRIBE"):
             continue
         driver.execute_script(jsBtnClick)
         time.sleep(post_wait)  # give it time to push the update
@@ -115,7 +120,7 @@ if __name__ == "__main__":
 options = ChromeOptions()
 # options.add_argument("--headless")
 options.headless = False
-# options.user_data_dir = "C:\\test\\data3"
+# options.user_data_dir = "C:\\test\\data3"  # sometimes a special home for data is needed
 driver = uc.Chrome(options)
 
 # adjust these as needed
