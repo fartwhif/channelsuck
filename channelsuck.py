@@ -38,7 +38,13 @@ def ChannelsExtractFromHtml(html):
 
 def go(url, title):
     driver.get(url)
-    WebDriverWait(driver, 10).until(EC.title_contains(title))
+    waiting = True
+    while waiting:
+        time.sleep(0.1)
+        docTitle = str(driver.execute_script("return document.title;"))
+        if title in docTitle:
+            waiting = False
+
     # print('page loaded, injecting jquery')
     driver.execute_script(
         'var headID = document.getElementsByTagName("head")[0];'
@@ -92,6 +98,8 @@ def GetLinks():
 def Subscribe():
     jsGetBtnTxt = "return $(document.querySelector(\"#subscribe-button-shape > button\")).attr('aria-label')"
     jsBtnClick = '$(document.querySelector("#subscribe-button-shape > button")).click()'
+    # jsGetBtnTxt = "return $(document.querySelector(\"#subscribe-button > ytd-button-renderer > yt-button-shape > button\")).attr('aria-label')"
+    # jsBtnClick = '$(document.querySelector("#subscribe-button > ytd-button-renderer > yt-button-shape > button")).click()'
     baseUrl = "https://www.youtube.com/feed/subscriptions"
     go(baseUrl, " - YouTube")  # for utility injection
     with open("links.txt", "r") as file:
