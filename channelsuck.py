@@ -77,15 +77,23 @@ def go(url, title):
 
 def GetLinks():
     go("https://www.youtube.com/feed/subscriptions", "Subscriptions - YouTube")
-    elem = driver.find_element(By.XPATH, '//*[@id="guide-icon"]')
-    elem.click()
+
+    shelfOpen = str(
+        driver.execute_script(
+            "return $($(document.querySelector('#guide-button')).children()[0]).attr('aria-pressed');"
+        )
+    ).strip()
+    if shelfOpen != "true":
+        elem = driver.find_element(By.XPATH, '//*[@id="guide-icon"]')
+        elem.click()
+
     driver.execute_script(
-        "var showMoreBtn = jQuery('a[title*=\"Show \"]');"
+        "var showMoreBtn = jQuery('a[title*=\"Show \"]').filter(function() { return /Show \d+ more/.test($(this).text()); });"
         + "if (showMoreBtn.length > 0) { showMoreBtn.get(0).scrollIntoView(); } "
     )
     driver.execute_script(
-        "var showMoreBtn = jQuery('a[title*=\"Show \"]');"
-        + "if (showMoreBtn.length > 0) { showMoreBtn[0].click(); } "
+        "var showMoreBtn = jQuery('a[title*=\"Show \"]').filter(function() { return /Show \d+ more/.test($(this).text()); });"
+        + "if (showMoreBtn.length > 0) { showMoreBtn.parent().click(); } "
     )
     html = driver.execute_script("return document.documentElement.outerHTML;")
     links = ChannelsExtractFromHtml(html)
@@ -128,7 +136,7 @@ if __name__ == "__main__":
 options = ChromeOptions()
 # options.add_argument("--headless")
 options.headless = False
-# options.user_data_dir = "C:\\test\\data3"  # sometimes a special home for data is needed
+options.user_data_dir = "C:\\test\\data3"  # sometimes a special home for data is needed
 driver = uc.Chrome(options)
 
 # adjust these as needed

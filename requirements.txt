@@ -1,1 +1,1 @@
-undetected-chromedriver==3.5.3
+undetected-chromedriver
