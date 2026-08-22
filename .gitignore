@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtualenv
+env/
+
+# Generated output
+links.txt

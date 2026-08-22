@@ -1,5 +1,6 @@
 import re
 import time
+import base64
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -46,13 +47,61 @@ def go(url, title):
             waiting = False
 
     # print('page loaded, injecting jquery')
-    driver.execute_script(
-        'var headID = document.getElementsByTagName("head")[0];'
-        + "var newScript = document.createElement('script');"
-        + "newScript.type = 'text/javascript';"
-        + "newScript.src = 'https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js';"
-        + "headID.appendChild(newScript);"
-    )
+    
+    with open("jquery.min.js", "rb") as f:
+        raw_bytes = f.read()
+
+    # This produces standard base64 with correct padding
+    jq = base64.b64encode(raw_bytes).decode("ascii")
+    
+    driver.execute_script(f"window.jqb64 = '{jq}';")
+    # jquery_inject_script = """
+    # if (typeof jQuery === 'undefined') {
+    #     // console.log(window.jqb64);
+    #     var decoded = atob(window.jqb64);
+    #     // var script = document.createElement('script');
+    #     // script.type = 'text/javascript';
+    #     // script.text = decoded;
+    #     // document.head.appendChild(script);
+    #     // document.write('<script type="text/javascript">' + decoded + '</script>');
+        
+    #     var blob = new Blob([decoded], {{type: 'application/javascript'}});
+    #     var url = URL.createObjectURL(blob);
+    #     var script = document.createElement('script');
+    #     script.src = url;
+    #     script.onload = function() {{ console.log('jQuery loaded via blob'); }};
+    #     document.head.appendChild(script);
+    # }
+    # """
+
+    # Execute the inline injection
+    # driver.execute_script(jquery_inject_script)
+    
+    driver.execute_script(f"""
+    if (typeof jQuery === 'undefined') {{
+        var decoded = atob(window.jqb64);
+        var blob = new Blob([decoded], {{type: 'application/javascript'}});
+        var url = URL.createObjectURL(blob);
+        var script = document.createElement('script');
+        script.src = url;
+        script.onload = function() {{ console.log('jQuery loaded'); }};
+        document.head.appendChild(script);
+    }}
+    """)
+
+    # # Wait until jQuery is available
+    # WebDriverWait(driver, 10).until(
+    #     lambda d: d.execute_script("return typeof jQuery !== 'undefined';")
+    # )
+
+
+    # driver.execute_script(
+    #     'var headID = document.getElementsByTagName("head")[0];'
+    #     + "var newScript = document.createElement('script');"
+    #     + "newScript.type = 'text/javascript';"
+    #     + "newScript.src = 'https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js';"
+    #     + "headID.appendChild(newScript);"
+    # )
 
     driver.execute_script(
         "document._x = (STR_XPATH) => {"
@@ -136,8 +185,16 @@ if __name__ == "__main__":
 options = ChromeOptions()
 # options.add_argument("--headless")
 options.headless = False
-options.user_data_dir = "C:\\test\\data3"  # sometimes a special home for data is needed
-driver = uc.Chrome(options)
+
+# Replace with your actual Chrome path (find it via 'which google-chrome' on Linux or equivalent)
+# suggested download for chromium browser: https://chromium.woolyss.com/?stb=1 
+#  (currently only v143 works)
+chrome_path = 'C:\\Users\\User\\Desktop\\chrome\\Chrome-bin\\chrome.exe'  # e.g., '/usr/bin/google-chrome' on Linux, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' on Windows
+
+options.user_data_dir = "C:\\Users\\User\\AppData\\Local\\Chromium\\User Data"  # sometimes a special home for data is needed
+# driver = uc.Chrome(options)
+driver = uc.Chrome(browser_executable_path=chrome_path, options=options)
+
 
 # adjust these as needed
 pre_wait = 1
@@ -153,7 +210,7 @@ post_wait = 1.3
 # 7. run Subscribe()
 # 8. for long lists run Subscribe() again just in case
 
-# GetLinks()  # reads your subs, writes to links.txt WARNING: overwrites links.txt
+GetLinks()  # reads your subs, writes to links.txt WARNING: overwrites links.txt
 # Subscribe()  # reads from links.txt, all your subs, and subscribes to them
 
 while True:
